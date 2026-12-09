@@ -12,5 +12,15 @@ resource "azurerm_custom_ip_prefix" "custom_ip_prefixes" {
   tags                          = each.value.tags
   wan_validation_signed_message = each.value.wan_validation_signed_message
   zones                         = each.value.zones
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
 }
 
