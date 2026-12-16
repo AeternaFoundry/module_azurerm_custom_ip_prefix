@@ -51,6 +51,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.custom_ip_prefixes : (
+        length(trimspace(v.location)) > 0
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.custom_ip_prefixes : (
         length(v.resource_group_name) <= 90
       )
     ])
@@ -83,6 +91,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.custom_ip_prefixes : (
+        v.parent_custom_ip_prefix_id == null || (can(regex("^(/[^/]+/[^/]+)+$", v.parent_custom_ip_prefix_id)))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.custom_ip_prefixes : (
         v.wan_validation_signed_message == null || (length(v.wan_validation_signed_message) > 0)
       )
     ])
@@ -104,6 +120,6 @@ EOT
     ])
     error_message = "must not be empty"
   }
-  # Note: 6 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 3 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
